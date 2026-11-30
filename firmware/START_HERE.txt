@@ -62,4 +62,5 @@ Do NOT power the Mega from the 24 V supply (barrel jack/VIN max is 12 V): use US
   Overlaps = raise it. Then "Save profile" to a slot.
 
 
-Everything else (every menu item, the laptop app, troubleshooting): README.md
+Every menu item and message is explained in Coil Winder Guide.html.
+How to run the laptop app is in README.md.
