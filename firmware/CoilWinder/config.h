@@ -1,7 +1,7 @@
 // config.h — Automated Coil Winder (Arduino Mega 2560 + 2x DRV8825 on expansion boards).
 //
 // Three kinds of settings:
-//  1. FIXED HERE: pins (Josh's wiring list), the parts the BOM names (NEMA 17 = 200 steps/turn, SFU1605 = 5 mm
+//  1. FIXED HERE: pins (the unit's wiring), the parts the BOM names (NEMA 17 = 200 steps/turn, SFU1605 = 5 mm
 //     lead, LCD1602, KY-040), and firmware limits. Change these only if the hardware changes, then upload.
 //  2. MACHINE SETUP: anything the BOM can't tell us (driver step-size switches, which buttons are fitted,
 //     real travel, motor directions, speed limit). Saved on the Mega and changed from Menu > Setup or the app.
@@ -36,7 +36,7 @@ constexpr uint8_t LCD_I2C_ADDR = 0x27;  // I2C backpack only: most are 0x27, som
 constexpr uint8_t LCD_COLS     = 16;
 constexpr uint8_t LCD_ROWS     = 2;
 
-// ============================ PINS (Josh's wiring) ============================
+// ============================ PINS ============================
 constexpr uint8_t PIN_TRAVERSE_STEP = 8;
 constexpr uint8_t PIN_TRAVERSE_DIR  = 9;
 constexpr uint8_t PIN_TRAVERSE_EN   = 26;  // DRV8825 EN. LOW = enabled (fixed by the DRV8825 chip)
