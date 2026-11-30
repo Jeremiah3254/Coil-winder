@@ -54,7 +54,7 @@ steps. That is why wire settings live in profiles you tune by winding test layer
 
 The BOM still lists a Nokia 5110 display. The unit and the poster use an LCD1602, which is what this code drives.
 
-## Wiring (Josh's pinout)
+## Wiring
 | Mega pin | Connects to |
 |---|---|
 | 8 / 9 / 26 | Traverse DRV8825 STEP / DIR / EN |
