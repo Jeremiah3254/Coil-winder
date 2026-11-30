@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coil Winder Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@600;700&family=VT323&display=swap">
+<style>
+/* Layout: one reading column; numbered steps; every screen shown as a drawn 16x2 LCD exactly as the machine prints it.
+   Palette follows the laptop app (panel / surface / ink / copper accent / green ok / red fault). */
+:root {
+  --bg: #E9EEEC;
+  --surface: #F6F8F7;
+  --ink: #1C2B2D;
+  --muted: #5B6B6A;
+  --line: #C8D2CE;
+  --accent: #B5602C;
+  --accent-soft: #F3E3D8;
+  --ok: #2E6A4F;
+  --ok-soft: #DCEBE3;
+  --fault: #B42318;
+  --fault-soft: #F7DEDB;
+  --chip: #FFFFFF;
+  /* the LCD is a physical part: same look in both themes */
+  --lcd-glass: #A9C93E;
+  --lcd-text: #1F2C0C;
+  --lcd-bezel: #22302A;
+  --font-display: "Barlow Semi Condensed", "Bahnschrift", "Arial Narrow", sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", Verdana, sans-serif;
+  --font-lcd: "VT323", "Consolas", "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141B1C; --surface: #1C2526; --ink: #E4ECEA; --muted: #9BAAA8; --line: #33403F;
+    --accent: #E08A55; --accent-soft: #3A281D; --ok: #6CC197; --ok-soft: #1D3328;
+    --fault: #F2867B; --fault-soft: #3D1E1B; --chip: #243031; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141B1C; --surface: #1C2526; --ink: #E4ECEA; --muted: #9BAAA8; --line: #33403F;
+  --accent: #E08A55; --accent-soft: #3A281D; --ok: #6CC197; --ok-soft: #1D3328;
+  --fault: #F2867B; --fault-soft: #3D1E1B; --chip: #243031; color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.55; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 80px;
+        padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.9rem, 4.6vw, 2.5rem); }
+h3 { font-size: 1.45rem; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--accent); }
+code, kbd { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; background: var(--chip); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; }
+.muted { color: var(--muted); }
+
+/* ---------- header ---------- */
+header.top { display: grid; gap: 14px; padding-bottom: 26px; border-bottom: 2px solid var(--line); }
+.eyebrow { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-size: 0.95rem; }
+.lead { font-size: 1.2rem; max-width: 60ch; }
+nav.toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 6px; }
+nav.toc a { display: grid; gap: 2px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+            border-radius: 10px; padding: 12px 14px; }
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); outline: none; }
+nav.toc b { font-family: var(--font-display); font-size: 1.2rem; }
+nav.toc span { color: var(--muted); font-size: 0.92rem; }
+
+/* ---------- sections ---------- */
+section.part { padding-top: 46px; display: grid; gap: 22px; scroll-margin-top: 12px; }
+.part-head { display: grid; gap: 8px; }
+.part-num { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ---------- knob actions ---------- */
+.act { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-weight: 700; font-size: 0.95rem;
+       letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 10px 1px 7px; border-radius: 999px; white-space: nowrap;
+       background: var(--accent-soft); color: var(--accent); vertical-align: 1px; }
+.act svg { width: 16px; height: 16px; flex: none; }
+.act.btn { background: var(--ok-soft); color: var(--ok); }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.legend > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+
+/* ---------- LCD drawing ---------- */
+.lcd { display: inline-block; background: var(--lcd-bezel); border-radius: 10px; padding: 12px 14px; box-shadow: 0 2px 0 rgba(0,0,0,.25); max-width: 100%; }
+.lcd .glass { background: var(--lcd-glass); border-radius: 4px; padding: 6px 10px; box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); }
+.lcd .row { display: block; font-family: var(--font-lcd); font-size: clamp(25px, 6.6vw, 34px); line-height: 1; color: var(--lcd-text);
+            white-space: pre; width: 16ch; overflow: hidden; }
+.screen { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; }
+.screen .say { display: grid; gap: 6px; min-width: 0; }
+.screen-cap { font-size: 0.92rem; color: var(--muted); margin-top: 6px; }
+@media (max-width: 620px) { .screen { grid-template-columns: 1fr; } }
+
+/* ---------- numbered steps ---------- */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: step; }
+ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; background: var(--surface);
+                border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px 14px; }
+ol.steps > li::before { content: counter(step); font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; width: 44px; height: 44px;
+                        border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.step-body { display: grid; gap: 10px; min-width: 0; }
+.step-body h3 { font-size: 1.35rem; }
+.step-body ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.see { display: grid; gap: 6px; }
+.see > span { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.path { font-weight: 700; }
+.path i { font-style: normal; color: var(--muted); font-weight: 400; padding: 0 4px; }
+
+/* ---------- callouts ---------- */
+.note { border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+.note b.tag { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.95rem; }
+.note.safety { background: var(--fault-soft); }
+.note.safety b.tag { color: var(--fault); }
+.note.tip { background: var(--ok-soft); }
+.note.tip b.tag { color: var(--ok); }
+.note ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+/* ---------- option reference ---------- */
+.menu-list { display: grid; gap: 10px; }
+.opt { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; align-items: start; background: var(--surface);
+       border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.opt .name { font-family: var(--font-lcd); font-size: 1.6rem; line-height: 1.05; background: var(--lcd-glass); color: var(--lcd-text);
+             border: 3px solid var(--lcd-bezel); border-radius: 6px; padding: 2px 8px; justify-self: start; white-space: pre; }
+.opt .what { display: grid; gap: 4px; min-width: 0; }
+.opt .what small { color: var(--muted); font-size: 0.92rem; }
+.opt.leave { border-style: dashed; }
+@media (max-width: 620px) { .opt { grid-template-columns: 1fr; gap: 8px; } }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 460px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+td.lcdtxt { font-family: var(--font-lcd); font-size: 1.45rem; line-height: 1.1; white-space: nowrap; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
+
+.checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.checklist li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.checklist li::before { content: "☐ "; color: var(--accent); font-weight: 700; }
+
+footer { margin-top: 56px; padding-top: 20px; border-top: 2px solid var(--line); color: var(--muted); font-size: 0.95rem; display: grid; gap: 6px; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-click" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+    <symbol id="i-hold" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-btn" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Automated Coil Winder · firmware 1.4.1</div>
+  <h1>Coil Winder Guide</h1>
+  <p class="lead">How to put the program on the Arduino, what everything on the little screen means, how to set the machine up the first time, and how to wind a coil.</p>
+  <nav class="toc" aria-label="Parts of this guide">
+    <a href="#install"><b>1. Install</b><span>Put the program on the Arduino</span></a>
+    <a href="#screen"><b>2. The screen</b><span>What every option does</span></a>
+    <a href="#setup"><b>3. Set up</b><span>Once, on a new machine</span></a>
+    <a href="#wind"><b>4. Wind a coil</b><span>Every time</span></a>
+  </nav>
+</header>
+
+<!-- ======================================================= 1. INSTALL ======================================================= -->
+<section class="part" id="install">
+  <div class="part-head">
+    <div class="part-num">Part 1</div>
+    <h2>Put the program on the Arduino</h2>
+    <p>You do this on a laptop, with the Arduino plugged in by USB. It takes about 10 minutes.</p>
+  </div>
+
+  <div class="note tip">
+    <b class="tag">You need</b>
+    <ul>
+      <li>A laptop and the Arduino's USB cable</li>
+      <li>The file <code>CoilWinder-v1.4.1.zip</code></li>
+      <li>The Arduino IDE program (step 1 shows where to get it)</li>
+    </ul>
+  </div>
+
+  <ol class="steps">
+    <li><div class="step-body">
+      <h3>Install the Arduino IDE</h3>
+      <p>Go to <code>arduino.cc/en/software</code>, download the Arduino IDE for your laptop and install it. If it's already on the laptop, skip this step.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Unzip the file</h3>
+      <p>Right-click <code>CoilWinder-v1.4.1.zip</code> and choose <b>Extract All</b>. You get a folder called <code>CoilWinder</code> with 12 files in it.</p>
+      <p><b>Keep those 12 files together in that folder.</b> Don't rename the folder and don't move files out. The program needs all of them.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Open the program</h3>
+      <p>In the Arduino IDE: <span class="path">File <i>›</i> Open</span>, go into the <code>CoilWinder</code> folder and open <code>CoilWinder.ino</code>.</p>
+      <p>The other files open as tabs along the top. That's normal.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Add two libraries</h3>
+      <p>Click <span class="path">Tools <i>›</i> Manage Libraries…</span>, then:</p>
+      <ul>
+        <li>type <b>ArduinoJson</b> in the search box and click <b>Install</b> on the one by <b>Benoit Blanchon</b></li>
+        <li>type <b>LiquidCrystal</b> and click <b>Install</b> on the one by <b>Arduino</b></li>
+      </ul>
+      <p class="muted">If one says "Installed" already, that's fine.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Plug in the Arduino and pick it</h3>
+      <p>Plug the Arduino Mega into the laptop with USB. Then:</p>
+      <ul>
+        <li><span class="path">Tools <i>›</i> Board <i>›</i> Arduino AVR Boards <i>›</i> Arduino Mega or Mega 2560</span></li>
+        <li><span class="path">Tools <i>›</i> Port</span> and pick the <b>COM</b> port that has "Mega" next to it (or the one that shows up when you plug the Arduino in)</li>
+      </ul>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Upload</h3>
+      <p>Click the round <b>→ Upload</b> button at the top left. Wait until the bottom of the window says <b>Done uploading</b>.</p>
+      <p class="muted">This replaces whatever program was on the Arduino before. You can always upload the old one again later.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Check the screen</h3>
+      <div class="see"><span>You should see</span>
+        <div class="screen">
+          <div class="lcd" role="img" aria-label="LCD: IDLE, NH. Bottom line scrolls: New machine: Menu > Setup"><div class="glass"><span class="row">IDLE          NH</span><span class="row">New machine: Men</span></div></div>
+          <div class="say"><p>That means it worked. The bottom line slides along and says <b>New machine: Menu &gt; Setup</b>. That's your next job: <a href="#setup">Part 3</a>.</p></div>
+        </div>
+      </div>
+    </div></li>
+  </ol>
+
+  <div class="note safety">
+    <b class="tag">Power: read this</b>
+    <ul>
+      <li>The <b>Arduino</b> gets its power from the <b>USB cable</b>.</li>
+      <li>The <b>24 V power supply</b> only goes to the <b>two motor driver boards</b>. <b>Never</b> plug 24 V into the Arduino: it can only take 12 V and it will break.</li>
+      <li><b>Never</b> plug or unplug a motor while the power is on.</li>
+      <li>There is no emergency stop button. If something goes wrong, <b>switch off the 24 V supply</b> and the motors stop straight away.</li>
+    </ul>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>If this happens</th><th>Do this</th></tr></thead>
+      <tbody>
+        <tr><td>Error: <code>ArduinoJson.h: No such file</code> (or LiquidCrystal)</td><td>Go back to step 4 and install that library.</td></tr>
+        <tr><td>Error: port busy, or "access denied"</td><td>Close the Serial Monitor window and the laptop app if they're open, then upload again.</td></tr>
+        <tr><td>No COM port in the list</td><td>Try another USB cable or USB port. Some cables only charge and can't send data.</td></tr>
+        <tr><td>The screen is blank or shows black boxes</td><td>Turn the small contrast knob (potentiometer) next to the screen with a screwdriver until the letters appear.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ======================================================= 2. THE SCREEN ======================================================= -->
+<section class="part" id="screen">
+  <div class="part-head">
+    <div class="part-num">Part 2</div>
+    <h2>The screen, the knob and every option</h2>
+    <p>Everything on the machine is done with <b>one knob</b> and <b>two buttons</b>. The screen has 2 lines of 16 letters.</p>
+  </div>
+
+  <h3>The knob does three things</h3>
+  <div class="legend">
+    <div><span class="act"><svg><use href="#i-turn"/></svg>Turn</span><p>Move up and down a list, or make a number bigger or smaller. Turning right moves <b>down</b> the list.</p></div>
+    <div><span class="act"><svg><use href="#i-click"/></svg>Click</span><p>Push the knob in and let go straight away. This <b>chooses</b> the thing the arrow points at.</p></div>
+    <div><span class="act"><svg><use href="#i-hold"/></svg>Hold</span><p>Push the knob in and keep it pushed for <b>1 second</b>. This <b>goes back</b> one screen, or stops the machine.</p></div>
+  </div>
+
+  <div class="screen">
+    <div class="lcd" role="img" aria-label="LCD menu: arrow on Set home here, Start wind below"><div class="glass"><span class="row">&gt;Set home here  </span><span class="row"> Start wind     </span></div></div>
+    <div class="say"><p>The <b>&gt;</b> arrow shows which line you're on. Only 2 lines fit, so <span class="act"><svg><use href="#i-turn"/></svg>Turn</span> to see the rest of the list.</p></div>
+  </div>
+
+  <h3>The two buttons</h3>
+  <div class="legend">
+    <div><span class="act btn"><svg><use href="#i-btn"/></svg>Stop button</span><p>Stops whatever is moving. The bobbin slows down and stops in about a second.</p></div>
+    <div><span class="act btn"><svg><use href="#i-btn"/></svg>Manual button</span><p>While you hold it, the bobbin turns slowly (30 turns a minute). Let go and it stops. These turns are not counted.</p></div>
+  </div>
+
+  <!-- ---------- home screen ---------- -->
+  <h3>The home screen</h3>
+  <div class="screen">
+    <div class="lcd" role="img" aria-label="LCD: WINDING. T37/200 L1/2"><div class="glass"><span class="row">WINDING         </span><span class="row">T37/200 L1/2    </span></div></div>
+    <div class="say">
+      <p><b>Top line:</b> what the machine is doing right now.</p>
+      <p><b>Bottom line:</b> a message, or while winding: <b>T37/200</b> = 37 turns done out of 200, <b>L1/2</b> = layer 1 of 2.</p>
+      <p><b>NH</b> in the top right corner = "no home": the machine doesn't know where the wire guide is yet.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Top line says</th><th>It means</th></tr></thead>
+      <tbody>
+        <tr><td class="lcdtxt">IDLE</td><td>Waiting. Home isn't set yet, so it can't wind.</td></tr>
+        <tr><td class="lcdtxt">READY</td><td>Home is set. It can start winding.</td></tr>
+        <tr><td class="lcdtxt">POSITIONING</td><td>The wire guide is moving to where the first turn goes.</td></tr>
+        <tr><td class="lcdtxt">WINDING</td><td>Winding the coil.</td></tr>
+        <tr><td class="lcdtxt">PAUSING / PAUSED</td><td>Slowing down / stopped for a moment. Click to carry on.</td></tr>
+        <tr><td class="lcdtxt">STOPPING</td><td>Slowing down to stop.</td></tr>
+        <tr><td class="lcdtxt">DONE</td><td>The coil is finished.</td></tr>
+        <tr><td class="lcdtxt">MANUAL</td><td>The Manual button is held, or a spin test is running.</td></tr>
+        <tr><td class="lcdtxt">FAULT</td><td>Something went wrong. Read the bottom line, then hold the knob to clear it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="legend">
+    <div><b>On the home screen</b><p><span class="act"><svg><use href="#i-click"/></svg>Click</span> opens the menu. While winding, click = <b>pause</b>, click again = <b>keep going</b>.</p></div>
+    <div><b>&nbsp;</b><p><span class="act"><svg><use href="#i-hold"/></svg>Hold</span> stops the coil. If it says FAULT, hold clears it.</p></div>
+  </div>
+
+  <!-- ---------- main menu ---------- -->
+  <h3>The menu (click on the home screen)</h3>
+  <p>These are in the same order as on the machine. Words in the green boxes are exactly what the screen shows.</p>
+  <div class="menu-list">
+    <div class="opt"><div class="name">Set home here</div><div class="what"><p>Tells the machine: "the wire guide is at the start now". Always do it with the guide in the <b>same place</b>: the start end of the rail.</p><small>Needed after every power-on.</small></div></div>
+    <div class="opt"><div class="name">Start wind</div><div class="what"><p>Winds a coil using the settings below.</p><small>Only works after Setup is done and home is set.</small></div></div>
+    <div class="opt"><div class="name">Profile</div><div class="what"><p>Picks a saved set of settings (a "profile"), like <b>38AWG 14mm</b>. There are 10 slots, #1 to #10.</p><small>A <b>*</b> after the name means you changed something and haven't saved it.</small></div></div>
+    <div class="opt"><div class="name">Turns</div><div class="what"><p>How many turns of wire the coil gets.</p><small>Turn the knob fast to jump by 100.</small></div></div>
+    <div class="opt"><div class="name">Wire mm</div><div class="what"><p>How thick the wire is, in mm. The guide moves this far for every turn.</p><small>Gaps between turns: make it smaller. Turns piling up: make it bigger.</small></div></div>
+    <div class="opt"><div class="name">Width mm</div><div class="what"><p>The space on the bobbin between its two sides, in mm.</p></div></div>
+    <div class="opt"><div class="name">Start mm</div><div class="what"><p>How far from home the first turn goes: where the bobbin's first side is.</p><small><a href="#wind">Part 4</a> shows how to measure it.</small></div></div>
+    <div class="opt"><div class="name">RPM</div><div class="what"><p>How fast the bobbin spins while winding (turns per minute).</p><small>Thin wire: go slower.</small></div></div>
+    <div class="opt"><div class="name">Ramp</div><div class="what"><p>How gently the bobbin speeds up and slows down. Smaller = gentler.</p><small>If thin wire snaps when starting or stopping, make it smaller.</small></div></div>
+    <div class="opt"><div class="name">Direction</div><div class="what"><p><b>CW</b> or <b>CCW</b>: which way the bobbin spins. Click to swap.</p></div></div>
+    <div class="opt"><div class="name">Jog guide</div><div class="what"><p>Move the wire guide yourself: each notch you turn the knob moves it 0.5 mm. The screen shows where it is. Click when you're done.</p></div></div>
+    <div class="opt"><div class="name">Save profile</div><div class="what"><p>Saves the current settings into a slot. Turn to pick the slot, click to save.</p><small>A new slot is called "Profile 4" (or whatever number). You can rename it in the laptop app.</small></div></div>
+    <div class="opt"><div class="name">Setup</div><div class="what"><p>The machine's own settings. You do these once. See the list below.</p></div></div>
+    <div class="opt"><div class="name">Back</div><div class="what"><p>Back to the home screen.</p></div></div>
+  </div>
+
+  <h3>Changing a number</h3>
+  <div class="screen">
+    <div class="lcd" role="img" aria-label="LCD: Set Turns, 200, click=OK"><div class="glass"><span class="row">Set Turns       </span><span class="row">200     click=OK</span></div></div>
+    <div class="say"><p><span class="act"><svg><use href="#i-click"/></svg>Click</span> a number in the menu. This screen opens. <span class="act"><svg><use href="#i-turn"/></svg>Turn</span> to change it, then <span class="act"><svg><use href="#i-click"/></svg>Click</span> to keep it.</p></div>
+  </div>
+
+  <h3>Picking a profile</h3>
+  <div class="screen">
+    <div class="lcd" role="img" aria-label="LCD: Load profile #1, 38AWG 14mm"><div class="glass"><span class="row">Load profile  #1</span><span class="row">38AWG 14mm      </span></div></div>
+    <div class="say"><p><span class="act"><svg><use href="#i-turn"/></svg>Turn</span> to go through slots #1 to #10. <span class="act"><svg><use href="#i-click"/></svg>Click</span> to load the one shown. <span class="act"><svg><use href="#i-hold"/></svg>Hold</span> to go back without changing anything.</p></div>
+  </div>
+
+  <!-- ---------- setup menu ---------- -->
+  <h3>The Setup menu (Menu › Setup)</h3>
+  <p>These tell the program about <b>your</b> machine. <a href="#setup">Part 3</a> walks you through them in order.</p>
+  <div class="menu-list">
+    <div class="opt"><div class="name">Test buttons</div><div class="what"><p>Shows if the Stop and Manual buttons work. Press one and its word changes from <b>up</b> to <b>DN</b> (down). Pressing them here doesn't start or stop anything.</p></div></div>
+    <div class="opt leave"><div class="name">Stop btn</div><div class="what"><p>Is there a Stop button? Leave it on <b>yes</b>.</p><small>Only change it to "no" if the button isn't on the machine at all.</small></div></div>
+    <div class="opt leave"><div class="name">Manual btn</div><div class="what"><p>Is there a Manual button? Leave it on <b>yes</b>.</p><small>Only change it to "no" if the button isn't on the machine at all.</small></div></div>
+    <div class="opt"><div class="name">Spin step</div><div class="what"><p>The step size the bobbin motor's driver board is set to: full, 1/2, 1/4, 1/8, 1/16 or 1/32. Found with "Spin 10 turns".</p></div></div>
+    <div class="opt"><div class="name">Spin 10 turns</div><div class="what"><p>Spins the bobbin what should be 10 turns, so you can count them and check Spin step is right.</p></div></div>
+    <div class="opt"><div class="name">Spin dir</div><div class="what"><p><b>norm</b> or <b>rev</b>. Swap it if the bobbin spins the wrong way.</p></div></div>
+    <div class="opt"><div class="name">Steps/mm</div><div class="what"><p>A number that tells the program how far the wire guide moves. "Move 20mm" fills it in for you.</p></div></div>
+    <div class="opt"><div class="name">Move 20mm</div><div class="what"><p>Moves the guide what should be 20 mm. You measure how far it really went and type it in, and the program fixes Steps/mm.</p></div></div>
+    <div class="opt"><div class="name">Guide dir</div><div class="what"><p><b>norm</b> or <b>rev</b>. Swap it if the guide moves the wrong way when you jog.</p></div></div>
+    <div class="opt"><div class="name">Set home here</div><div class="what"><p>Same as in the main menu. It's here too so you don't have to leave Setup.</p></div></div>
+    <div class="opt"><div class="name">Jog guide</div><div class="what"><p>Same as in the main menu.</p></div></div>
+    <div class="opt"><div class="name">Set end here</div><div class="what"><p>The guide's position right now becomes the furthest it's ever allowed to go. Protects the rail's far end.</p></div></div>
+    <div class="opt"><div class="name">Travel</div><div class="what"><p>That furthest distance as a number, in mm.</p></div></div>
+    <div class="opt"><div class="name">Max RPM</div><div class="what"><p>The fastest the bobbin is ever allowed to spin. No profile can go faster.</p><small>If the motor buzzes, stalls or the turn count comes up short, make this smaller.</small></div></div>
+    <div class="opt"><div class="name">Knob dir</div><div class="what"><p>Swap it if turning the knob right moves the arrow <b>up</b> instead of down.</p></div></div>
+    <div class="opt"><div class="name">Setup done</div><div class="what"><p>Click when you've finished Setup. Until then, "Start wind" won't work.</p></div></div>
+    <div class="opt"><div class="name">Back</div><div class="what"><p>Back to the main menu.</p></div></div>
+  </div>
+
+  <!-- ---------- messages ---------- -->
+  <h3>Messages you might see</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Bottom line says</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td class="lcdtxt">New machine: Menu &gt; Setup</td><td>Do Setup (<a href="#setup">Part 3</a>).</td></tr>
+        <tr><td class="lcdtxt">Jog, Set home</td><td>Move the guide to the start end, then choose <b>Set home here</b>.</td></tr>
+        <tr><td class="lcdtxt">Set home first</td><td>Same as above.</td></tr>
+        <tr><td class="lcdtxt">Do Menu &gt; Setup first</td><td>Finish Setup and click <b>Setup done</b>.</td></tr>
+        <tr><td class="lcdtxt">Offset + width too long</td><td>Start mm + Width mm goes past the Travel limit. Make one of them smaller.</td></tr>
+        <tr><td class="lcdtxt">RPM out of range</td><td>The RPM is higher than Max RPM. Lower RPM (or raise Max RPM in Setup).</td></tr>
+        <tr><td class="lcdtxt">Width must be &gt;= pitch</td><td>Width mm is smaller than Wire mm. Check both numbers.</td></tr>
+        <tr><td class="lcdtxt">No room: jog back first</td><td>"Move 20mm" needs 20 mm of space. Jog the guide back first.</td></tr>
+        <tr><td class="lcdtxt">Empty slot</td><td>Nothing is saved in that profile slot. Pick another one.</td></tr>
+        <tr><td class="lcdtxt">Loaded. Fix: RPM out of range</td><td>The profile loaded, but it doesn't fit the Setup any more (here: faster than Max RPM). Change the setting it names, then <b>Save profile</b>.</td></tr>
+        <tr><td class="lcdtxt">Coil complete</td><td>Done! Cut the wire and take the bobbin off.</td></tr>
+        <tr><td class="lcdtxt">Stopped</td><td>Stopped early (Stop button or knob hold). Start again when ready.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ======================================================= 3. SETUP ======================================================= -->
+<section class="part" id="setup">
+  <div class="part-head">
+    <div class="part-num">Part 3</div>
+    <h2>Set the machine up (once)</h2>
+    <p>The program doesn't know how your driver boards are set or how long your rail is, so you show it. Do this once on a new machine, or after changing a driver board. It takes about 15 minutes.</p>
+  </div>
+
+  <div class="note tip">
+    <b class="tag">Before you start</b>
+    <ul class="checklist">
+      <li>No bobbin, no wire</li>
+      <li>24 V supply on</li>
+      <li>Arduino on USB</li>
+      <li>A ruler</li>
+      <li>A small piece of tape</li>
+    </ul>
+  </div>
+
+  <ol class="steps">
+    <li><div class="step-body">
+      <h3>Open Setup</h3>
+      <p><span class="act"><svg><use href="#i-click"/></svg>Click</span> the knob. <span class="act"><svg><use href="#i-turn"/></svg>Turn</span> right until the arrow is on <b>Setup</b> (near the bottom). <span class="act"><svg><use href="#i-click"/></svg>Click</span>.</p>
+      <div class="see"><span>You should see</span>
+        <div class="lcd" role="img" aria-label="LCD: arrow on Test buttons, Stop btn yes"><div class="glass"><span class="row">&gt;Test buttons   </span><span class="row"> Stop btn    yes</span></div></div>
+      </div>
+      <p class="muted">Turning the knob right should move the arrow <b>down</b>. If it moves up, go down to <b>Knob dir</b> and click it once, then come back up.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Test the buttons</h3>
+      <p>With the arrow on <b>Test buttons</b>, <span class="act"><svg><use href="#i-click"/></svg>Click</span>. Press and hold the <b>Stop</b> button, then the <b>Manual</b> button.</p>
+      <div class="screen">
+        <div class="lcd" role="img" aria-label="LCD: Press a button, Stop:DN Man:up"><div class="glass"><span class="row">Press a button: </span><span class="row">Stop:DN  Man:up </span></div></div>
+        <div class="say"><p>While you hold one, it changes from <b>up</b> to <b>DN</b>. Here Stop is being pressed.</p></div>
+      </div>
+      <p>If one never changes, its wire is loose or on the wrong pin (Stop = pin 28, Manual = pin 31, other side to GND). <span class="act"><svg><use href="#i-click"/></svg>Click</span> to go back.</p>
+      <p class="muted">Skip "Stop btn" and "Manual btn": leave them on yes.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Find the bobbin motor's step size</h3>
+      <p>Stick a little flag of tape on the motor shaft so you can count turns. Turn to <b>Spin 10 turns</b> and <span class="act"><svg><use href="#i-click"/></svg>Click</span>. Count how many times it goes round.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>With Spin step on "full", it turned</th><th>Set Spin step to</th></tr></thead>
+          <tbody>
+            <tr><td class="num">10 turns</td><td><b>full</b> (already right)</td></tr>
+            <tr><td class="num">5 turns</td><td><b>1/2</b></td></tr>
+            <tr><td class="num">2½ turns</td><td><b>1/4</b></td></tr>
+            <tr><td class="num">1¼ turns</td><td><b>1/8</b></td></tr>
+            <tr><td class="num">just over ½ a turn</td><td><b>1/16</b></td></tr>
+            <tr><td class="num">about ⅓ of a turn</td><td><b>1/32</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>To change it: turn to <b>Spin step</b>, <span class="act"><svg><use href="#i-click"/></svg>Click</span>, <span class="act"><svg><use href="#i-turn"/></svg>Turn</span> to the new value, <span class="act"><svg><use href="#i-click"/></svg>Click</span>.</p>
+      <div class="see"><span>It looks like this</span>
+        <div class="lcd" role="img" aria-label="LCD: Set Spin step, 1/8, click=OK"><div class="glass"><span class="row">Set Spin step   </span><span class="row">1/8     click=OK</span></div></div>
+      </div>
+      <p>Then do <b>Spin 10 turns</b> again. Now it should turn exactly <b>10</b> times.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Check which way the bobbin spins</h3>
+      <p>Watch the bobbin during the spin test. If you want it to spin the other way, turn to <b>Spin dir</b> and <span class="act"><svg><use href="#i-click"/></svg>Click</span> (norm becomes rev).</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Teach it how far the guide moves</h3>
+      <ul>
+        <li>Make a mark next to the wire guide's carriage (tape or pen) so you can measure from it.</li>
+        <li>Turn to <b>Move 20mm</b> and <span class="act"><svg><use href="#i-click"/></svg>Click</span>. The guide moves.</li>
+        <li>Measure with the ruler how far it <b>really</b> moved.</li>
+      </ul>
+      <div class="screen">
+        <div class="lcd" role="img" aria-label="LCD: Moved how far? 2.5 mm click=OK"><div class="glass"><span class="row">Moved how far?  </span><span class="row">2.5 mm  click=OK</span></div></div>
+        <div class="say"><p><span class="act"><svg><use href="#i-turn"/></svg>Turn</span> until the number matches what you measured (here 2.5 mm), then <span class="act"><svg><use href="#i-click"/></svg>Click</span>.</p></div>
+      </div>
+      <p>Do <b>Move 20mm</b> one more time. Now it should move <b>20 mm</b>. If it does, turn to 20.0 and click.</p>
+      <p class="muted">Turn the knob fast to change the number by 1 mm at a time, slowly for 0.1 mm. If it says "No room", jog the guide back a bit first.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Check which way the guide moves</h3>
+      <p>Decide which end of the rail is the <b>start end</b>. Use that same end every time. Turn to <b>Jog guide</b>, <span class="act"><svg><use href="#i-click"/></svg>Click</span>, then turn the knob <b>right</b>.</p>
+      <p>The guide should move <b>away</b> from the start end. If it moves toward it, click to finish, turn to <b>Guide dir</b> and <span class="act"><svg><use href="#i-click"/></svg>Click</span> (norm becomes rev).</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Set home at the start end</h3>
+      <p>Use <b>Jog guide</b> (turn left) to bring the guide close to the start end, without hitting it. Click to finish. Then turn to <b>Set home here</b> and <span class="act"><svg><use href="#i-click"/></svg>Click</span>.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Teach it where the far end is</h3>
+      <ul>
+        <li>Turn to <b>Travel</b>, <span class="act"><svg><use href="#i-click"/></svg>Click</span>, turn it up to <b>150</b> (the rail's length), <span class="act"><svg><use href="#i-click"/></svg>Click</span>. This lets you jog all the way along.</li>
+        <li>Turn to <b>Jog guide</b>, <span class="act"><svg><use href="#i-click"/></svg>Click</span>, and turn right <b>slowly</b> until the guide is a few mm before the far end. <b>Don't let it hit the end.</b> Click to finish.</li>
+        <li>Turn to <b>Set end here</b> and <span class="act"><svg><use href="#i-click"/></svg>Click</span>.</li>
+      </ul>
+      <div class="see"><span>For a moment the bottom line says (and slides along)</span>
+        <div class="lcd" role="img" aria-label="LCD: Jog guide, Travel limit 138.0 mm"><div class="glass"><span class="row"> Jog guide      </span><span class="row">Travel limit 138</span></div></div>
+      </div>
+      <p class="muted">Now the guide can never be sent past that point.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Leave Max RPM at 150 for now</h3>
+      <p>Later, once coils wind well, you can raise it a little at a time. If the motor buzzes or stalls, or a coil ends up with fewer turns than it should, lower it again.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Finish</h3>
+      <p>Turn to <b>Setup done</b> and <span class="act"><svg><use href="#i-click"/></svg>Click</span>. It changes to <b>yes</b>.</p>
+      <div class="see"><span>After a moment you should see</span>
+        <div class="lcd" role="img" aria-label="LCD: Knob dir norm, arrow on Setup done yes"><div class="glass"><span class="row"> Knob dir   norm</span><span class="row">&gt;Setup done  yes</span></div></div>
+      </div>
+      <p>That's it. The machine remembers all of this, even when it's switched off.</p>
+    </div></li>
+  </ol>
+
+  <div class="note tip">
+    <b class="tag">Shortcut</b>
+    <p>If an older test program already moved the motors the right distances, the numbers it used tell you the answers: 1600 steps per turn means Spin step <b>1/8</b>, and 320 steps per mm means Steps/mm <b>320</b>. Set those, then just check them with the two tests.</p>
+  </div>
+</section>
+
+<!-- ======================================================= 4. WIND ======================================================= -->
+<section class="part" id="wind">
+  <div class="part-head">
+    <div class="part-num">Part 4</div>
+    <h2>Wind a coil</h2>
+    <p>Do this every time.</p>
+  </div>
+
+  <ol class="steps">
+    <li><div class="step-body">
+      <h3>Switch on and set home</h3>
+      <p>Switch on. The screen shows <b>IDLE</b> and <b>NH</b>. Jog the guide close to the <b>start end</b> (the same place as in Setup) and choose <b>Set home here</b>.</p>
+      <div class="see"><span>You should see</span>
+        <div class="lcd" role="img" aria-label="LCD: READY, Home set. Ready"><div class="glass"><span class="row">READY           </span><span class="row">Home set. Ready </span></div></div>
+      </div>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Pick your profile</h3>
+      <p>Menu › <b>Profile</b> › turn to your wire (for example <b>38AWG 14mm</b>) › <span class="act"><svg><use href="#i-click"/></svg>Click</span>.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Put the bobbin on and measure Start mm</h3>
+      <ul>
+        <li>Put the bobbin on the shaft and tighten the wing nut.</li>
+        <li>Use <b>Jog guide</b> to line the guide up with the <b>inside of the bobbin's first side</b>. The screen shows the position, like <b>X = 34.50 mm</b>.</li>
+        <li>Set <b>Start mm</b> to that number.</li>
+        <li>Check <b>Width mm</b> is the space between the bobbin's two sides.</li>
+      </ul>
+      <div class="see"><span>The jog screen</span>
+        <div class="lcd" role="img" aria-label="LCD: Jog click=done, X = 34.50 mm"><div class="glass"><span class="row">Jog  click=done </span><span class="row">X = 34.50 mm    </span></div></div>
+      </div>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Thread the wire</h3>
+      <p>Run the wire from the spool through the tensioner and the guide, and tie or tape the end to the bobbin.</p>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>Start</h3>
+      <p>Menu › <b>Start wind</b> › <span class="act"><svg><use href="#i-click"/></svg>Click</span>. The guide moves to the start, then the bobbin starts turning.</p>
+      <ul>
+        <li><span class="act"><svg><use href="#i-click"/></svg>Click</span> = pause. Click again = keep going.</li>
+        <li><span class="act"><svg><use href="#i-hold"/></svg>Hold</span> or the <b>Stop button</b> = stop.</li>
+        <li>Emergency: switch off the 24 V supply.</li>
+      </ul>
+    </div></li>
+
+    <li><div class="step-body">
+      <h3>When it's finished</h3>
+      <p>The top line says <b>DONE</b> and the bottom says <b>Coil complete</b>. Cut the wire and take the bobbin off.</p>
+      <p>If you changed any settings and want to keep them: Menu › <b>Save profile</b> › pick a slot › <span class="act"><svg><use href="#i-click"/></svg>Click</span>.</p>
+    </div></li>
+  </ol>
+
+  <div class="note tip">
+    <b class="tag">New wire? Tune it like this</b>
+    <ul>
+      <li>Set <b>Wire mm</b> to the wire's thickness. 38 AWG is about 0.110 mm. The laptop app's <b>From AWG…</b> button works it out for other sizes.</li>
+      <li>Set RPM to 60 and Ramp to 30, and Turns to one layer (Width mm ÷ Wire mm).</li>
+      <li>Wind it and look closely. <b>Gaps</b> between turns: lower Wire mm by 0.005. <b>Turns on top of each other</b>: raise it by 0.005.</li>
+      <li>When it looks right, <b>Save profile</b> into a new slot. Rename it in the laptop app.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Coil Winder firmware 1.4.1 · Arduino Mega 2560 · pins: guide 8/9/26, bobbin 10/11/25, knob 22/23/24, Stop 28, Manual 31, screen 7/6/5/4/3/2.</p>
+  <p>Everything else (the laptop app, every setting in detail) is in <code>README.md</code> in the project.</p>
+</footer>
+
+</div>
+
+</body>
+</html>

@@ -7,12 +7,15 @@ constexpr int32_t WINDPLAN_MAX_TURNS    = 100000;
 constexpr float   WINDPLAN_MIN_PITCH_MM = 0.02f;
 constexpr float   WINDPLAN_MAX_PITCH_MM = 5.0f;
 
+// One coil's settings. A saved profile is a name plus one of these.
 struct Recipe {
   int32_t turns;    // total turns
   float   pitchMm;  // turn-to-turn spacing = wire outside diameter
   float   widthMm;  // usable bobbin width
-  float   offsetMm; // guide position of the first turn, measured from the home switch
+  float   offsetMm; // guide position of the first turn, measured from home
   float   rpm;      // spindle speed
+  float   rampRpmS; // how fast the spindle speeds up and slows down, RPM per second (checked by Machine)
+  bool    ccw;      // winding direction: false = CW, true = CCW
 };
 
 struct RecipeLimits {

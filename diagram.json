@@ -53,42 +53,6 @@
       "attrs": {}
     },
     {
-      "type": "wokwi-pushbutton",
-      "id": "home",
-      "top": 330,
-      "left": 520,
-      "attrs": {
-        "color": "green",
-        "label": "HOME switch (H)",
-        "key": "h",
-        "bounce": "0"
-      }
-    },
-    {
-      "type": "wokwi-pushbutton",
-      "id": "end",
-      "top": 400,
-      "left": 520,
-      "attrs": {
-        "color": "yellow",
-        "label": "END switch (J)",
-        "key": "j",
-        "bounce": "0"
-      }
-    },
-    {
-      "type": "wokwi-pushbutton",
-      "id": "estop",
-      "top": 470,
-      "left": 520,
-      "attrs": {
-        "color": "red",
-        "label": "E-STOP (E)",
-        "key": "e",
-        "bounce": "0"
-      }
-    },
-    {
       "type": "wokwi-text",
       "id": "t1",
       "top": -170,
@@ -107,43 +71,47 @@
       }
     },
     {
-      "type": "wokwi-ssd1306",
-      "id": "oled",
-      "top": 150,
-      "left": 780,
+      "type": "wokwi-pushbutton",
+      "id": "stopbtn",
+      "top": 400,
+      "left": 520,
       "attrs": {
-        "i2cAddress": "0x3c"
+        "color": "yellow",
+        "label": "STOP button (S)",
+        "key": "s",
+        "bounce": "0"
       }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "manual",
+      "top": 470,
+      "left": 520,
+      "attrs": {
+        "color": "blue",
+        "label": "MANUAL WIND - hold (M)",
+        "key": "m",
+        "bounce": "0"
+      }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd",
+      "top": 120,
+      "left": 760,
+      "attrs": {}
     },
     {
       "type": "wokwi-text",
       "id": "t3",
-      "top": 125,
+      "top": 95,
       "left": 760,
       "attrs": {
-        "text": "Display (stands in for the Nokia 5110)"
+        "text": "LCD1602 (no I2C board, same pins as the unit)"
       }
     }
   ],
   "connections": [
-    [
-      "drvS:STEP",
-      "mega:22",
-      "green",
-      []
-    ],
-    [
-      "drvS:DIR",
-      "mega:23",
-      "blue",
-      []
-    ],
-    [
-      "drvS:ENABLE",
-      "mega:24",
-      "gray",
-      []
-    ],
     [
       "drvS:MS1",
       "mega:5V",
@@ -196,24 +164,6 @@
       "drvS:2B",
       "motS:A-",
       "black",
-      []
-    ],
-    [
-      "drvT:STEP",
-      "mega:25",
-      "green",
-      []
-    ],
-    [
-      "drvT:DIR",
-      "mega:26",
-      "blue",
-      []
-    ],
-    [
-      "drvT:ENABLE",
-      "mega:24",
-      "gray",
       []
     ],
     [
@@ -271,20 +221,56 @@
       []
     ],
     [
+      "drvT:STEP",
+      "mega:8",
+      "green",
+      []
+    ],
+    [
+      "drvT:DIR",
+      "mega:9",
+      "blue",
+      []
+    ],
+    [
+      "drvT:ENABLE",
+      "mega:26",
+      "gray",
+      []
+    ],
+    [
+      "drvS:STEP",
+      "mega:10",
+      "green",
+      []
+    ],
+    [
+      "drvS:DIR",
+      "mega:11",
+      "blue",
+      []
+    ],
+    [
+      "drvS:ENABLE",
+      "mega:25",
+      "gray",
+      []
+    ],
+    [
       "enc:CLK",
-      "mega:30",
+      "mega:22",
       "green",
       []
     ],
     [
       "enc:DT",
-      "mega:31",
+      "mega:23",
       "green",
       []
     ],
     [
       "enc:SW",
-      "mega:32",
+      "mega:24",
       "green",
       []
     ],
@@ -301,61 +287,91 @@
       []
     ],
     [
-      "home:1.l",
-      "mega:2",
+      "stopbtn:1.l",
+      "mega:28",
       "orange",
       []
     ],
     [
-      "home:2.l",
+      "stopbtn:2.l",
       "mega:GND.4",
       "black",
       []
     ],
     [
-      "end:1.l",
-      "mega:3",
+      "manual:1.l",
+      "mega:31",
       "orange",
       []
     ],
     [
-      "end:2.l",
+      "manual:2.l",
       "mega:GND.4",
       "black",
       []
     ],
     [
-      "estop:1.l",
-      "mega:18",
-      "orange",
-      []
-    ],
-    [
-      "estop:2.l",
-      "mega:GND.4",
+      "lcd:VSS",
+      "mega:GND.1",
       "black",
       []
     ],
     [
-      "oled:DATA",
-      "mega:20",
-      "violet",
-      []
-    ],
-    [
-      "oled:CLK",
-      "mega:21",
-      "violet",
-      []
-    ],
-    [
-      "oled:VIN",
+      "lcd:VDD",
       "mega:5V",
       "red",
       []
     ],
     [
-      "oled:GND",
+      "lcd:RW",
+      "mega:GND.1",
+      "black",
+      []
+    ],
+    [
+      "lcd:RS",
+      "mega:7",
+      "violet",
+      []
+    ],
+    [
+      "lcd:E",
+      "mega:6",
+      "violet",
+      []
+    ],
+    [
+      "lcd:D4",
+      "mega:5",
+      "violet",
+      []
+    ],
+    [
+      "lcd:D5",
+      "mega:4",
+      "violet",
+      []
+    ],
+    [
+      "lcd:D6",
+      "mega:3",
+      "violet",
+      []
+    ],
+    [
+      "lcd:D7",
+      "mega:2",
+      "violet",
+      []
+    ],
+    [
+      "lcd:A",
+      "mega:5V",
+      "red",
+      []
+    ],
+    [
+      "lcd:K",
       "mega:GND.1",
       "black",
       []

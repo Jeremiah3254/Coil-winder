@@ -6,3 +6,9 @@ app/runs/
 Thumbs.db
 firmware/CoilWinder/build/
 *.exe
+# simulator test dependencies (installed by test/sim/run_tests.bat)
+test/sim/node_modules/
+test/sim/package-lock.json
+
+# zips made to send the firmware to teammates
+/CoilWinder-v*.zip

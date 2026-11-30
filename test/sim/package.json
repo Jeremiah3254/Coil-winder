@@ -1,0 +1,11 @@
+{
+  "name": "coil-winder-sim-tests",
+  "private": true,
+  "description": "Runs the Coil Winder firmware on a simulated Arduino Mega and checks it with the unit's pins",
+  "scripts": {
+    "test": "node test_firmware.js && node test_setup.js"
+  },
+  "dependencies": {
+    "avr8js": "0.21.1"
+  }
+}

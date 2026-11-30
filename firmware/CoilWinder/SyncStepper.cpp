@@ -16,7 +16,7 @@ struct Pin {
   uint8_t mask;
 };
 Pin g_step[2], g_dir[2];
-bool g_invert[2] = {SPINDLE_INVERT_DIR, TRAVERSE_INVERT_DIR};
+bool g_invert[2] = {false, false};  // set from the machine setup by Machine
 
 volatile int32_t g_pos[2] = {0, 0};
 volatile int8_t g_sign[2] = {1, 1};
@@ -96,15 +96,19 @@ void begin() {
   g_dir[SPINDLE] = makePin(PIN_SPINDLE_DIR);
   g_step[TRAVERSE] = makePin(PIN_TRAVERSE_STEP);
   g_dir[TRAVERSE] = makePin(PIN_TRAVERSE_DIR);
-  pinMode(PIN_DRIVERS_EN, OUTPUT);
-  digitalWrite(PIN_DRIVERS_EN, HIGH);  // disabled
+  digitalWrite(PIN_SPINDLE_EN, HIGH);  // disabled (set the level before making it an output)
+  digitalWrite(PIN_TRAVERSE_EN, HIGH);
+  pinMode(PIN_SPINDLE_EN, OUTPUT);
+  pinMode(PIN_TRAVERSE_EN, OUTPUT);
   TCCR1A = 0;
   TCCR1B = _BV(WGM12) | _BV(CS11);      // CTC mode, clk/8 = 2 MHz
   writeRate(MIN_RATE_HZ);
 }
 
+// Both drivers are switched together: EN LOW = motor powered and holding, HIGH = motor free.
 void enable(bool on) {
-  digitalWrite(PIN_DRIVERS_EN, on ? LOW : HIGH);
+  digitalWrite(PIN_SPINDLE_EN, on ? LOW : HIGH);
+  digitalWrite(PIN_TRAVERSE_EN, on ? LOW : HIGH);
   if (on && !g_enabled) delay(DRIVER_ENABLE_SETTLE_MS);
   g_enabled = on;
 }
@@ -162,6 +166,10 @@ bool startContinuous(uint8_t axis, int8_t dir, float rateHz, float accelHz2) {
   g_lastRampMs = millis();
   startTimer();
   return true;
+}
+
+void setInvert(uint8_t axis, bool invert) {
+  if (!g_running && axis <= TRAVERSE) g_invert[axis] = invert;
 }
 
 void requestStop() { g_stopReq = true; }

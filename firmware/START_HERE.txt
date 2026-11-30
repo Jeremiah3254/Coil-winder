@@ -1,0 +1,65 @@
+COIL WINDER FIRMWARE 1.4.1 - START HERE
+=======================================
+The picture guide (Coil Winder Guide.html, next to this file) shows every step and screen.
+
+Wiring: same pins as your test program (Traverse 8/9/26, Spindle 10/11/25, Knob 22/23/24,
+Stop button 28, Manual button 31, LCD 7/6/5/4/3/2). No wiring changes needed. No E-stop is used.
+Do NOT power the Mega from the 24 V supply (barrel jack/VIN max is 12 V): use USB.
+
+
+1. UPLOAD (Arduino IDE)
+-----------------------
+  a. Keep the CoilWinder folder together. Open CoilWinder\CoilWinder.ino (the other files open as tabs).
+  b. Tools > Manage Libraries > install "ArduinoJson" (Benoit Blanchon) and "LiquidCrystal" (Arduino).
+  c. Tools > Board > Arduino Mega or Mega 2560.  Tools > Port > the Mega's COM port.
+  d. Upload. This replaces the test program (you can upload that again any time).
+
+  The LCD should show:   IDLE          NH
+                         New machine: Menu > Setup   (scrolls)
+
+
+2. KNOB
+-------
+  Turn = move up/down.  Click = choose.  Hold 1 second = go back.
+  The ">" marks the selected line. Only 2 lines show at a time.
+
+
+3. MACHINE SETUP (once, no bobbin or wire on)
+---------------------------------------------
+  Click the knob > turn to "Setup" > click. Go down the list:
+
+  Test buttons   Press Stop and Manual: each should change from "up" to "DN".
+  Stop btn, Manual btn   Leave on "yes".
+  Spin step      The spindle driver's step size (DIP switches on its expansion board).
+  Spin 10 turns  Tape a flag on the shaft and count the turns.
+                   10 = correct.  Fewer (5, 2.5, 1.25...) = pick a finer Spin step and repeat.
+                   More (20...) = pick a coarser one.  (1.25 turns at "full" = the driver is on 1/8.)
+  Spin dir       Flip to "rev" if the bobbin turns the wrong way.
+  Move 20mm      Mark the carriage, choose Move 20mm, measure how far it really moved with a ruler,
+                 turn the knob to that number, click. Steps/mm corrects itself. Do it twice.
+  Guide dir      Flip to "rev" if jogging + moves the guide TOWARD the start end.
+  Set home here  With the guide at the start end.
+  Jog guide      Move carefully to the far end (stop a few mm short)...
+  Set end here   ...and click: that's the travel limit.
+  Max RPM        Leave at 150 for now. Raise later if the motor handles it.
+  Setup done     Click it. Winding is blocked until you do.
+  (Steps/mm and Travel are filled in by the tests above. Knob dir: only if the knob feels backwards.)
+
+  TIP: if your test program moved things the right distances, the microstep / steps-per-mm it used
+  tells you Spin step and Steps/mm directly (for example 1/8 step = Steps/mm 320 on the 5 mm screw).
+
+
+4. WIND A COIL
+--------------
+  Menu > Profile > pick "38AWG 14mm" (or your own) > click.
+  Check Turns / Wire mm / Width mm / Start mm / RPM.
+  Jog guide to the start of the bobbin > Set home here > Start wind.
+  While winding: click = pause/resume, hold = stop, or press the Stop button.
+  Emergency: switch off the 24 V supply (there is no E-stop).
+  Set home again after every power-up.
+
+  Tune a new wire: wind one slow layer and look. Gaps = lower Wire mm by 0.005.
+  Overlaps = raise it. Then "Save profile" to a slot.
+
+
+Everything else (every menu item, the laptop app, troubleshooting): README.md

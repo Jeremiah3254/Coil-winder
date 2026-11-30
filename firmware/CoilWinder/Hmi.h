@@ -1,4 +1,4 @@
-// Hmi.h — Nokia 5110 (PCD8544) screen + KY-040 rotary encoder.
+// Hmi.h — LCD1602 screen + KY-040 rotary encoder (knob) menu.
 #pragma once
 class Machine;
 namespace Hmi {
